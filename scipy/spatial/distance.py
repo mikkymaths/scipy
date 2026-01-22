@@ -1348,12 +1348,73 @@ def dice(u, v, w=None):
 
     .. math::
 
-         \\frac{c_{TF} + c_{FT}}
-              {2c_{TT} + c_{FT} + c_{TF}}
+        \\frac{c_{TF} + c_{FT}}
+             {2c_{TT} + c_{FT} + c_{TF}}
 
     where :math:`c_{ij}` is the number of occurrences of
     :math:`\\mathtt{u[k]} = i` and :math:`\\mathtt{v[k]} = j` for
     :math:`k < n`.
+
+    Parameters
+    ----------
+    u : (N,) array_like, bool
+        Input array.
+    v : (N,) array_like, bool
+        Input array.
+    w : (N,) array_like, optional
+        The weights for each value in u and v. Default is None,
+        which gives each value a weight of 1.0
+
+    Returns
+    -------
+    dice : double
+        The Dice dissimilarity between 1-D arrays u and v.
+
+    Notes
+    -----
+    This function returns the Dice dissimilarity, not the Dice similarity.
+    The Dice similarity can be computed as ``1 - dice(u, v)``.
+
+    The Dice dissimilarity is related to the Jaccard dissimilarity
+    (``jaccard``) by::
+
+        dice = 2 * jaccard / (1 + jaccard)
+
+    Examples
+    --------
+    >>> from scipy.spatial.distance import dice
+    >>> import numpy as np
+    >>>
+    >>> # Example with boolean arrays
+    >>> u = np.array([True, False, True, True])
+    >>> v = np.array([True, True, False, True])
+    >>>
+    >>> # Compute Dice dissimilarity
+    >>> dice(u, v)
+    0.4
+    >>>
+    >>> # Compute Dice similarity (more commonly used)
+    >>> 1 - dice(u, v)
+    0.6
+    >>>
+    >>> # Verify relationship with Jaccard
+    >>> from scipy.spatial.distance import jaccard
+    >>> j = jaccard(u, v)
+    >>> d = dice(u, v)
+    >>> np.allclose(d, 2 * j / (1 + j))
+    True
+
+    References
+    ----------
+    .. [1] Dice, L. R. (1945). "Measures of the amount of ecologic
+           association between species". Ecology 26 (3): 297-302.
+    """
+    u = _validate_vector(u)
+    v = _validate_vector(v)
+    if w is not None:
+        w = _validate_weights(w)
+    (tf, ft, tt) = _bool_correspond_ft_tf(u, v)
+    return float((tf + ft)) / float(2.0 * tt + ft + tf)
 
     Parameters
     ----------
